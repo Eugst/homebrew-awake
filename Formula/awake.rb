@@ -1,8 +1,8 @@
 class Awake < Formula
   desc "Keep laptop or PC awake by moving cursor to prevent sleep mode"
   homepage "https://github.com/Eugst/awake"
-  url "https://github.com/Eugst/awake/archive/refs/tags/v0.1.0.tar.gz"
-  sha256 "dab818868ccc116cadce8a6b3b4d290e6cc1685a476363716d6ae9e7a432beff"
+  url "https://github.com/Eugst/awake/archive/refs/tags/v0.2.0.tar.gz"
+  sha256 "dc5bb25064a654c3614705f3c5c31328b0c885d821fe60bfbb95c6af98bf5b31"
   license "MIT"
 
   depends_on "python3"
