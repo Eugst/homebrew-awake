@@ -5,7 +5,7 @@ class Awake < Formula
   sha256 "dab818868ccc116cadce8a6b3b4d290e6cc1685a476363716d6ae9e7a432beff"
   license "MIT"
 
-  depends_on "python@3.11"
+  depends_on "python3"
 
   def install
     # Install Python dependencies from requirements.txt
@@ -18,7 +18,7 @@ class Awake < Formula
     (bin/"awake").write <<~EOS
         #!/bin/bash
         export PYTHONPATH="#{libexec}/vendor:$PYTHONPATH"
-        exec "#{Formula["python@3.11"].opt_bin}/python3" "#{libexec}/awake.py" "$@"
+        exec python3 "#{libexec}/awake.py" "$@"
     EOS
   end
 
