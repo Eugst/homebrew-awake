@@ -6,20 +6,42 @@ class Awake < Formula
   license "MIT"
 
   depends_on "python3"
+  depends_on "flox" => :optional
 
   def install
-    # Install Python dependencies from requirements.txt
-    system "pip3", "install", "-r", "requirements.txt", "--target", libexec/"vendor"
-
-    # Install the main script
     libexec.install "awake.py"
 
-    # Create executable wrapper
-    (bin/"awake").write <<~EOS
+    if build.with?("flox")
+      # Flox-based installation
+      (libexec/"manifest.toml").write <<~EOS
+        version = 1
+        [install]
+        python3 = {}
+        python3Packages.pyautogui = {}
+        python3Packages.pyobjc-core = {}
+        python3Packages.pyobjc = {}
+      EOS
+
+      cd libexec do
+        system "flox", "init"
+        system "flox", "install"
+      end
+
+      (bin/"awake").write <<~EOS
+        #!/bin/bash
+        cd "#{libexec}"
+        exec flox activate -- python3 awake.py "$@"
+      EOS
+    else
+      # Traditional pip installation
+      system "pip3", "install", "pyautogui", "pyobjc-core", "pyobjc", "--target", libexec/"vendor"
+
+      (bin/"awake").write <<~EOS
         #!/bin/bash
         export PYTHONPATH="#{libexec}/vendor:$PYTHONPATH"
-        exec python3 "#{libexec}/awake.py" "$@"
-    EOS
+        exec "#{Formula["python@3.11"].opt_bin}/python3" "#{libexec}/awake.py" "$@"
+      EOS
+    end
   end
 
   test do
