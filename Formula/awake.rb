@@ -1,51 +1,18 @@
 class Awake < Formula
-  desc "Keep laptop or PC awake by moving cursor to prevent sleep mode"
+  desc "Keep your Mac awake: no cursor jiggling, no permissions, no dependencies"
   homepage "https://github.com/Eugst/awake"
-  url "https://github.com/Eugst/awake/archive/refs/tags/v0.2.0.tar.gz"
-  sha256 "dc5bb25064a654c3614705f3c5c31328b0c885d821fe60bfbb95c6af98bf5b31"
+  url "https://github.com/Eugst/awake/archive/0b0b21ef75705d28568c2687c8e2ffde7a4ecfb7.tar.gz"
+  version "1.0.0"
+  sha256 "1561975bf9fd62d2fbf04cde83eeab0123c326d028cbfb7c7312c2ff6d0e4332"
   license "MIT"
-
-  depends_on "python3"
-  depends_on "flox" => :optional
+  head "https://github.com/Eugst/awake.git", branch: "main"
 
   def install
-    libexec.install "awake.py"
-
-    if build.with?("flox")
-      # Flox-based installation
-      (libexec/"manifest.toml").write <<~EOS
-        version = 1
-        [install]
-        python3 = {}
-        python3Packages.pyautogui = {}
-        python3Packages.pyobjc-core = {}
-        python3Packages.pyobjc = {}
-      EOS
-
-      cd libexec do
-        system "flox", "init"
-        system "flox", "install"
-      end
-
-      (bin/"awake").write <<~EOS
-        #!/bin/bash
-        cd "#{libexec}"
-        exec flox activate -- python3 awake.py "$@"
-      EOS
-    else
-      # Traditional pip installation
-      system "pip3", "install", "pyautogui", "pyobjc-core", "pyobjc", "--target", libexec/"vendor"
-
-      (bin/"awake").write <<~EOS
-        #!/bin/bash
-        export PYTHONPATH="#{libexec}/vendor:$PYTHONPATH"
-        exec "#{Formula["python@3.11"].opt_bin}/python3" "#{libexec}/awake.py" "$@"
-      EOS
-    end
+    bin.install "awake"
   end
 
   test do
-    # Test that the script shows usage info when called without proper args
-    system "timeout", "2s", "#{bin}/awake", "1"
+    assert_match "awake", shell_output("#{bin}/awake --version")
+    system bin/"awake", "-q", "1s"
   end
 end
